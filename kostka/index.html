@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kostka Smolíček pacholíček</title>
+<meta name="claude:search" content="Obrázková hrací kostka pro dětskou hru na hledání Smolíčka v lese. Klepnutím se hodí kostkou a ukáže se obrázek: muchomůrka, veverka, beruška, žabka, ptáček nebo hříbek. Lesní zelené pozadí, velká dřevěná kostka, nastavitelné strany kostky. Náhradní kostka, házení kostkou na telefonu.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#2f6b3a,#16301c);--bg2:light-dark(#245530,#0f2314);--ink:#fdf8ec;--wood:#f1d9a8;--wood2:#d9b578;--edge:#a97c3f;--acc:#ffcf3f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(120% 80% at 50% 35%,var(--bg),var(--bg2));color:var(--ink);font:17px/1.45 Fredoka,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;user-select:none}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+main{min-height:100%;display:grid;grid-template-rows:auto 1fr auto;padding:16px 16px max(16px,env(safe-area-inset-bottom))}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+h1{font-size:22px;line-height:1.1;margin:0;font-weight:600}
+.gear{background:rgba(255,255,255,.14);border:0;color:var(--ink);width:44px;height:44px;border-radius:50%;display:grid;place-items:center}
+.stage{display:grid;place-items:center;align-content:center;gap:22px;padding:20px 0}
+.trees{position:fixed;inset:auto 0 0 0;height:22vh;pointer-events:none;opacity:.35;z-index:-1}
+#die{width:min(68vw,320px);aspect-ratio:1;border:0;padding:0;background:linear-gradient(145deg,var(--wood),var(--wood2));border-radius:22%;box-shadow:inset -10px -12px 0 var(--edge),inset 6px 6px 0 rgba(255,255,255,.45),0 22px 30px rgba(0,0,0,.35);display:grid;place-items:center;transition:transform .15s}
+#die:active{transform:scale(.96)}
+#die svg{width:78%;height:78%}
+#die.roll{animation:roll .9s cubic-bezier(.2,.7,.3,1)}
+@keyframes roll{0%{transform:rotate(0) scale(1)}20%{transform:rotate(-200deg) scale(.8) translateY(-30px)}45%{transform:rotate(140deg) scale(.9)}70%{transform:rotate(-40deg) scale(1.04)}100%{transform:rotate(0) scale(1)}}
+#name{font-size:clamp(32px,9vw,48px);line-height:1.05;font-weight:700;min-height:1.1em;text-align:center}
+.hint{opacity:.8;font-size:16px;text-align:center;margin:0}
+#hist{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;min-height:44px}
+#hist span{width:40px;height:40px;border-radius:10px;background:var(--wood);display:grid;place-items:center;box-shadow:inset -3px -3px 0 var(--edge)}
+#hist span:first-child{outline:3px solid var(--acc)}
+#hist svg{width:80%;height:80%}
+</style>
+<main>
+<header><h1>Kostka – Smolíček pacholíček</h1><button class="gear" id="openSet" aria-label="Nastavit strany kostky"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></header>
+<section class="stage">
+<button id="die" aria-label="Hodit kostkou"></button>
+<div id="name" aria-live="polite"></div>
+<p class="hint" id="hint">Klepni na kostku</p>
+</section>
+<div id="hist" aria-label="Poslední hody"></div>
+</main>
+<svg class="trees" viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true"><path fill="#0b2410" d="M0 100V70l20-40 20 40 15-55 20 55 20-35 20 35 18-60 22 60 15-30 15 30 20-50 20 50 18-38 18 38 22-62 22 62 15-28 15 28 20-48 20 48 20-36V100z"/></svg>
+
+<style>
+dialog{border:0;border-radius:20px;padding:0;width:min(560px,94vw);max-height:90vh;background:#fdf8ec;color:#1f2a1f}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+.dlg{padding:20px;display:grid;gap:14px}
+.dlg h2{margin:0;font-size:24px;line-height:1.1}
+.dlg p{margin:0;font-size:15px;color:#4a564a}
+.presets{display:flex;gap:8px;flex-wrap:wrap}
+.presets button,.close{border:2px solid #2f6b3a;background:#fff;color:#2f6b3a;border-radius:999px;padding:10px 16px;min-height:44px;font-weight:600}
+.presets button.on,.close{background:#2f6b3a;color:#fff}
+.faces{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.face{border:2px solid #d9c9a3;background:#fff;border-radius:14px;padding:8px;display:grid;justify-items:center;gap:4px;font-size:14px;color:#1f2a1f}
+.face svg{width:56px;height:56px}
+.face b{font-weight:500;font-size:12px;color:#6b766b}
+.pick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.pick button{border:2px solid #d9c9a3;background:#fff;border-radius:12px;padding:6px;font-size:13px;display:grid;justify-items:center;color:#1f2a1f}
+.pick svg{width:44px;height:44px}
+</style>
+<dialog id="dlg"><div class="dlg">
+<h2>Strany kostky</h2>
+<p>Klepni na stranu, pokud chceš změnit její obrázek. Tlačítkem Výchozí strany vrátíš původní nastavení.</p>
+<div class="presets" id="presets"></div>
+<div class="faces" id="faces"></div>
+<div id="pickWrap" hidden><p id="pickT"></p><div class="pick" id="pick"></div></div>
+<button class="close" id="closeSet">Hotovo</button>
+</div></dialog>
+
+<script>
+{
+const S={
+smolicek:['Smolíček','<svg viewBox="0 0 100 100"><path d="M50 4 30 40h40z" fill="#d62828"/><circle cx="50" cy="6" r="5" fill="#ffcf3f"/><circle cx="50" cy="55" r="22" fill="#f7c9a2"/><path d="M26 40h48v6H26z" fill="#a51d1d"/><circle cx="42" cy="53" r="3" fill="#222"/><circle cx="58" cy="53" r="3" fill="#222"/><path d="M41 64q9 8 18 0" stroke="#a33" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="36" cy="61" r="4" fill="#f29a8a"/><circle cx="64" cy="61" r="4" fill="#f29a8a"/><path d="M30 96q2-20 20-20t20 20z" fill="#2a6fb0"/></svg>'],
+beruska:['Beruška','<svg viewBox="0 0 100 100"><circle cx="50" cy="24" r="13" fill="#222"/><path d="M44 12 36 2M56 12l8-10" stroke="#222" stroke-width="3" stroke-linecap="round"/><ellipse cx="50" cy="60" rx="32" ry="34" fill="#e01e1e"/><path d="M50 27v67" stroke="#222" stroke-width="3"/><g fill="#222"><circle cx="35" cy="48" r="7"/><circle cx="65" cy="48" r="7"/><circle cx="32" cy="72" r="6"/><circle cx="68" cy="72" r="6"/><circle cx="50" cy="40" r="5"/></g></svg>'],
+kyticka:['Kytička','<svg viewBox="0 0 100 100"><path d="M50 55v42" stroke="#2f8a3a" stroke-width="5"/><path d="M50 82q-18-2-22-16 16 0 22 16zM50 76q16-4 22-16-16 0-22 16z" fill="#3fa54b"/><g fill="#e85aa8"><circle cx="50" cy="16" r="13"/><circle cx="70" cy="30" r="13"/><circle cx="63" cy="52" r="13"/><circle cx="37" cy="52" r="13"/><circle cx="30" cy="30" r="13"/></g><circle cx="50" cy="35" r="11" fill="#ffcf3f"/></svg>'],
+hribek:['Hříbek','<svg viewBox="0 0 100 100"><path d="M38 52h24l4 40H34z" fill="#f2e6c9" stroke="#c9b48a" stroke-width="2"/><path d="M8 56q2-46 42-46t42 46z" fill="#8b4a1e"/><path d="M20 40q10-20 28-22" stroke="#b06a35" stroke-width="5" fill="none" stroke-linecap="round"/></svg>'],
+muchomurka:['Muchomůrka','<svg viewBox="0 0 100 100"><path d="M38 52h24l4 40H34z" fill="#fff" stroke="#ccc" stroke-width="2"/><path d="M36 66h28v6H36z" fill="#eee"/><path d="M8 56q2-46 42-46t42 46z" fill="#e01e1e"/><g fill="#fff"><circle cx="30" cy="36" r="6"/><circle cx="52" cy="24" r="6"/><circle cx="70" cy="40" r="6"/><circle cx="48" cy="46" r="4"/><circle cx="20" cy="50" r="3.5"/><circle cx="82" cy="52" r="3.5"/></g></svg>'],
+veverka:['Veverka','<svg viewBox="0 0 100 100"><path d="M58 90q36-6 32-44-3-30-26-32-16 2-12 18 18-2 18 16 0 22-16 30z" fill="#c8641e"/><ellipse cx="42" cy="70" rx="20" ry="22" fill="#e07a2b"/><circle cx="38" cy="40" r="15" fill="#e07a2b"/><path d="M30 28l-2-12 10 9zM44 26l4-11 4 12z" fill="#c8641e"/><circle cx="33" cy="38" r="3" fill="#222"/><circle cx="24" cy="44" r="3" fill="#222"/><ellipse cx="40" cy="74" rx="10" ry="12" fill="#f6c99b"/></svg>'],
+zabka:['Žabka','<svg viewBox="0 0 100 100"><ellipse cx="50" cy="64" rx="38" ry="28" fill="#4caf3c"/><circle cx="30" cy="36" r="14" fill="#4caf3c"/><circle cx="70" cy="36" r="14" fill="#4caf3c"/><circle cx="30" cy="34" r="8" fill="#fff"/><circle cx="70" cy="34" r="8" fill="#fff"/><circle cx="31" cy="35" r="4" fill="#222"/><circle cx="69" cy="35" r="4" fill="#222"/><path d="M28 64q22 18 44 0" stroke="#1e5c1a" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="50" cy="80" rx="20" ry="8" fill="#a5dc8f"/></svg>'],
+ptacek:['Ptáček','<svg viewBox="0 0 100 100"><path d="M78 58 98 50 84 70z" fill="#2a6fb0"/><circle cx="48" cy="56" r="32" fill="#3b8fd8"/><ellipse cx="44" cy="68" rx="20" ry="16" fill="#cfe6fa"/><path d="M50 50q24 2 26 20-18 4-26-20z" fill="#2a6fb0"/><circle cx="34" cy="44" r="4" fill="#222"/><path d="M16 50 4 56l12 4z" fill="#f2a20c"/><path d="M40 88v8M54 88v8" stroke="#f2a20c" stroke-width="3"/></svg>']
+};
+const PRE={
+card:{t:'Výchozí strany',f:['muchomurka','veverka','beruska','zabka','ptacek','hribek']}
+};
+let st={p:'card',f:PRE.card.f.slice()};
+try{const s=JSON.parse(localStorage.getItem('smolKostka2'));if(s&&s.f&&s.f.length===6&&s.f.every(k=>S[k]))st=s}catch(e){}
+const save=()=>{try{localStorage.setItem('smolKostka2',JSON.stringify(st))}catch(e){}};
+const $=id=>document.getElementById(id);
+const die=$('die'),nm=$('name'),hist=$('hist');
+let last=null,busy=false,h=[];
+die.innerHTML=S[st.f[0]][1];
+function roll(){
+ if(busy)return;busy=true;$('hint').textContent='';nm.textContent='';
+ const r=crypto.getRandomValues(new Uint32Array(1))[0]%6,k=st.f[r];
+ die.classList.remove('roll');void die.offsetWidth;die.classList.add('roll');
+ try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}
+ let n=0;const iv=setInterval(()=>{die.innerHTML=S[st.f[(r+ ++n)%6]][1]},110);
+ setTimeout(()=>{clearInterval(iv);die.innerHTML=S[k][1];nm.textContent=S[k][0];h.unshift(k);h=h.slice(0,6);
+  hist.innerHTML=h.map(x=>'<span title="'+S[x][0]+'">'+S[x][1]+'</span>').join('');
+  try{navigator.vibrate&&navigator.vibrate([20,40,20])}catch(e){}busy=false},880);
+}
+die.addEventListener('click',roll);
+document.addEventListener('keydown',e=>{if(e.key===' '&&!$('dlg').open&&document.activeElement!==die){e.preventDefault();roll()}});
+let edit=-1;
+function draw(){
+ $('presets').innerHTML=Object.entries(PRE).map(([k,v])=>'<button data-p="'+k+'" class="'+(st.p===k?'on':'')+'">'+v.t+'</button>').join('');
+ $('faces').innerHTML=st.f.map((k,i)=>'<button class="face" data-i="'+i+'" style="'+(i===edit?'border-color:#2f6b3a':'')+'">'+S[k][1]+S[k][0]+'<b>strana '+(i+1)+'</b></button>').join('');
+ $('pickWrap').hidden=edit<0;
+ if(edit>=0){$('pickT').textContent='Vyber obrázek pro stranu '+(edit+1)+':';
+  $('pick').innerHTML=Object.entries(S).map(([k,v])=>'<button data-k="'+k+'">'+v[1]+v[0]+'</button>').join('')}
+}
+$('presets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st={p:b.dataset.p,f:PRE[b.dataset.p].f.slice()};edit=-1;save();draw()});
+$('faces').addEventListener('click',e=>{const b=e.target.closest('.face');if(!b)return;edit=+b.dataset.i;draw()});
+$('pick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.f[edit]=b.dataset.k;st.p='vlastni';edit=-1;save();draw()});
+$('openSet').addEventListener('click',()=>{edit=-1;draw();$('dlg').showModal()});
+$('closeSet').addEventListener('click',()=>{$('dlg').close();die.innerHTML=S[st.f[0]][1];h=[];hist.innerHTML='';nm.textContent='';$('hint').textContent='Klepni na kostku'});
+}
+</script>
+</body>
+</html>
